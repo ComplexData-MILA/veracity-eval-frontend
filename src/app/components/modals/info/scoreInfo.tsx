@@ -17,13 +17,6 @@ const ScoreInfo = ({ setActiveModal }: Props) => {
         <div>
           <h4>{t('whatIsReliabilityScore')}</h4>
           <p>{t('reliabilityScoreDescription')}</p>
-          <ul>
-            <li>{t('evidenceQuality')}</li>
-            <li>{t('sourceCredibility')}</li>
-            <li>{t('consistency')}</li>
-            <li>{t('biasDetection')}</li>
-            <li>{t('verification')}</li>
-          </ul>
 
           <h4>{t('howDoesVeracityCalculate')}</h4>
           <p>{t('veracityCalculationExplanation')}</p>

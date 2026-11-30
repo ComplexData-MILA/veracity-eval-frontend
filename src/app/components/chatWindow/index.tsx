@@ -415,7 +415,15 @@ export default function ChatWindow() {
         assumptions.length > 0 ? t('assuming', { assumptions: assumptions.join('; ') }) : '',
       ].filter(Boolean).join(' ')
     : '';
-  
+
+  // With a scored verdict, list only the sources it used: the searches also return pages that aren't about the claim
+  const citedUrls = new Set(
+    (finalAnalysis?.score_details?.subclaims ?? []).flatMap(p => [...p.supports, ...p.contradicts, ...p.partly].map(s => s.url))
+  );
+  const shownSources = citedUrls.size > 0
+    ? sources.filter((source, i) => citedUrls.has(source.url) && sources.findIndex(s => s.url === source.url) === i)
+    : sources;
+
   return (
     <div className={styles.mainWrapper}>
     <section className={styles.mainSection}>
@@ -452,7 +460,7 @@ export default function ChatWindow() {
         {finalAnalysis && finalAnalysis.analysis_text ? 
         <>
         <ChatIn text={t('outputTwo')} />
-        <Analysis setSourceWindow={setSourceWindow} finalAnalysis={finalAnalysis} sources={sources} claimId={claimId} />
+        <Analysis setSourceWindow={setSourceWindow} finalAnalysis={finalAnalysis} sources={shownSources} claimId={claimId} />
         {cachedAt ? <p className={styles.disclaimer}>{t('cachedDisclaimer', { date: new Date(cachedAt).toLocaleDateString(locale, { dateStyle: 'medium' }) })}</p> : ""}</>
         :<></>}
         {followups.map((line, i) => (
@@ -480,7 +488,7 @@ export default function ChatWindow() {
   <SourceWindow sourceWindow={sourceWindow} 
                 setSourceWindow={setSourceWindow}  
                 isLoadingSources={isLoadingSources}
-                sources={sources}
+                sources={shownSources}
                 searches={searchesUsed} />
   </div>
   );

@@ -24,7 +24,7 @@ export default function Analysis({ setSourceWindow, finalAnalysis, sources, clai
   return (
     <>
     <section className={styles.analysis}>
-      <Score veracityScore={finalAnalysis.veracity_score} text={finalAnalysis.analysis_text} setActiveModal={setActiveModal}/>
+      <Score veracityScore={finalAnalysis.veracity_score} text={finalAnalysis.analysis_text} details={finalAnalysis.score_details} setActiveModal={setActiveModal}/>
       <Sources setSourceWindow={setSourceWindow} sources={sources} setActiveModal={setActiveModal}  />
       {activeModal === 100 ? <ScoreInfo setActiveModal={setActiveModal} /> : <></>}
       {activeModal === 101 ? <SourcesInfo setActiveModal={setActiveModal} /> : <></>}

@@ -1,0 +1,100 @@
+.wrapper{
+    font-size: 14px;
+    line-height: 22px;
+    overflow-wrap: anywhere;
+    h4{
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+    summary{
+        cursor: pointer;
+        font-weight: 600;
+        text-decoration: underline;
+    }
+    .corrected{
+        background-color: #1683FF1A;
+        border-radius: 8px;
+        padding: 12px 15px;
+        margin-bottom: 20px;
+    }
+    .summary{
+        padding-left: 20px;
+        margin: 0 0 20px;
+        li{
+            margin-bottom: 6px;
+            line-height: 1.6;
+        }
+    }
+    .cards{
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    .card{
+        border: 1px solid #B1B1B1;
+        border-radius: 8px;
+        padding: 12px 15px;
+        margin-bottom: 12px;
+    }
+    .cardHeader{
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 6px;
+    }
+    .badge{
+        border-radius: 12px;
+        padding: 1px 10px;
+        font-weight: 600;
+    }
+    .supported{ background: #DDF5E5; color: #08672C; }
+    .contradicted{ background: #FBE1E1; color: #96161B; }
+    .mixed{ background: #FFF0D1; color: #704A00; }
+    .unverified{ background: #ECECEC; color: #444444; }
+    .role, .muted{
+        font-size: 12px;
+        color: #636363;
+    }
+    .partScore{
+        margin-left: auto;
+        font-weight: 800;
+    }
+    .partText{
+        font-weight: 600;
+    }
+    .sourceList{
+        margin: 8px 0;
+        ul{ padding-left: 20px; }
+        a{ text-decoration: underline; }
+    }
+    .sourceListTitle{
+        font-weight: 600;
+    }
+    .formula{
+        font-family: monospace;
+        margin: 4px 0;
+    }
+    .how{
+        margin-top: 16px;
+        ol{ padding-left: 20px; margin: 10px 0; }
+        table{
+            width: 100%;
+            border-collapse: collapse;
+            margin: 14px 0;
+        }
+        caption{
+            text-align: left;
+            font-weight: 600;
+        }
+        td{
+            border: 1px solid #D5D5D5;
+            padding: 4px 8px;
+        }
+    }
+    .current td{
+        background: #1683FF1A;
+        font-weight: 700;
+    }
+}

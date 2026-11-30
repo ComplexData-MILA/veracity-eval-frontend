@@ -16,8 +16,9 @@ export default function Sources({ setSourceWindow, setActiveModal, sources }: Pr
   function averageCredibilityScore(sources: Source[]){
     let average=0;
     let nonNullSources=0;
-    sources.forEach((element:Source) =>{ average+=element.credibility_score
+    sources.forEach((element:Source) =>{
     if (element.credibility_score!== null){
+      average+=element.credibility_score
       nonNullSources=nonNullSources+1
     }}
     );
@@ -25,6 +26,8 @@ export default function Sources({ setSourceWindow, setActiveModal, sources }: Pr
     average=Math.trunc(average);
     return average;
   }
+
+  const ratedSources = sources.filter(source => source.credibility_score !== null).length;
 
   return (
       <div className={styles.sources}>
@@ -35,6 +38,7 @@ export default function Sources({ setSourceWindow, setActiveModal, sources }: Pr
         </h4>
         <p className={styles.subheading}>{t('confident')}</p>
         <BarGraph numberOfSources={sources.length} averageScore={averageCredibilityScore(sources)}  />
+        <p className={styles.subheading}>{t('ratedSources', { rated: ratedSources, total: sources.length })}</p>
         <div className={styles.sourceSummary}>
           <p className={styles.sourceSummaryParagraph}>Source 1: {JSON.stringify(sources[0]?.snippet)}</p>
           <p className={styles.readMore} onClick={()=> setSourceWindow(1)}>{t('showAllSources')}</p>

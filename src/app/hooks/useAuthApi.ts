@@ -31,7 +31,7 @@ export function useAuthApi() {
   }, [user, accessToken, fetchToken]);
 
   
-  const fetchWithAuth = useCallback(async (url: string, options = {}, retry = true) => {
+  const fetchWithAuth = useCallback(async (url: string, options = {}) => {
     if (!user && !isLoading) {
       console.log("no user?")
       router.push('/api/auth/login');
@@ -43,12 +43,7 @@ export function useAuthApi() {
       await new Promise(resolve => setTimeout(resolve, 100)); // Wait a bit
     }
 
-    let token = accessToken;
-    if (!token) {
-      token = await fetchToken();
-    }
-
-    const response = await fetch(url, {
+    const send = (token: string) => fetch(url, {
       ...options,
       credentials: 'include',
       headers: {
@@ -57,14 +52,18 @@ export function useAuthApi() {
       },
     });
 
-    if (!response.ok) {
+    let response = await send(accessToken ?? await fetchToken());
+
+    if (response.status === 401) {
+      // The cached token has expired: fetch a fresh one (the token route refreshes it) and retry once with it. The
+      // retry used to call fetchWithAuth again, which read the old token from this closure and resent it.
       try {
-        if (response.status === 401 && retry) {
-          // Token might be expired, try to fetch a new one
-          token = await fetchToken();
-          return fetchWithAuth(url, options, false); // Retry with new token
-        }
+        response = await send(await fetchToken());
       } catch {
+        router.push('/api/auth/login');
+        throw new Error('Authentication expired, please log in again');
+      }
+      if (response.status === 401) {
         router.push('/api/auth/login');
         throw new Error('Authentication expired, please log in again');
       }

@@ -2,6 +2,8 @@
 import Link from "next/link";
 import styles from "../analysis.module.scss";
 import Donut from "./donut";
+import ScoreDetails from "./scoreDetails";
+import { ScoreDetails as Details } from "@/app/types";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 
@@ -9,12 +11,13 @@ import { useTranslations } from "next-intl";
 type Props = {
   veracityScore: number;
   text: string;
+  details?: Details | null;
   setActiveModal: (arg0: number) => void;
 };
 
-export default function Score({veracityScore, text, setActiveModal}: Props) {
+export default function Score({veracityScore, text, details, setActiveModal}: Props) {
   const t = useTranslations('chatpage');
-  const reliability:number = veracityScore*100
+  const reliability:number = Math.round(veracityScore*100)
 
   function getShouldYouShare(reliability:number){
     if (reliability>60){
@@ -60,6 +63,7 @@ export default function Score({veracityScore, text, setActiveModal}: Props) {
             <p className={styles.reliabilitySummary}>{text}</p>
           </div>
         </div>
+        {details ? <ScoreDetails details={details} /> : null}
       </section>
   );
 }
