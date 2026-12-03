@@ -97,6 +97,16 @@ if (fs.existsSync(heroCssSrc)) {
   fs.copyFileSync(heroCssSrc, heroCssDest);
 }
 
+// Copy global resets/tokens as plain CSS (replaces Next's compiled, minified CSS bundle)
+const globalsCssSrc = path.join(root, "styles", "globals.css");
+if (fs.existsSync(globalsCssSrc)) {
+  fs.copyFileSync(globalsCssSrc, path.join(dist, "globals.css"));
+}
+const shellCssSrc = path.join(root, "public", "panel-shell.css");
+if (fs.existsSync(shellCssSrc)) {
+  fs.copyFileSync(shellCssSrc, path.join(dist, "panel-shell.css"));
+}
+
 // Copy the source picker catalog into dist (read at runtime by the panel)
 const sourcesJsonSrc = path.join(root, "public", "sources.json");
 if (fs.existsSync(sourcesJsonSrc)) {
@@ -134,13 +144,17 @@ targets.forEach((file) => {
   let updated = rewritePaths(data);
   if (file.endsWith(".html")) {
     updated = updated.replace(/<script[\s\S]*?<\/script>/g, "");
+    // Drop Next asset references (dist/next is deleted below; Web Store rejects minified bundles)
+    updated = updated.replace(/<link[^>]*href="[^"]*next\/[^"]*"[^>]*\/?>/g, "");
+    updated = updated.replace(/<noscript[^>]*data-n-css[^>]*>[\s\S]*?<\/noscript>/g, "");
     updated = updated.replace(
       /<body[^>]*>[\s\S]*<\/body>/i,
       '<body><div id="root"></div><script src="./panel.js" defer></script></body>'
     );
     updated = updated.replace(
       "<head>",
-      '<head><link rel="stylesheet" href="./panel.css"><link rel="stylesheet" href="./webapp-hero.css">'
+      '<head><link rel="stylesheet" href="./panel.css"><link rel="stylesheet" href="./webapp-hero.css">' +
+        '<link rel="stylesheet" href="./globals.css"><link rel="stylesheet" href="./panel-shell.css">'
     );
     updated = upsertCspMeta(
       updated,
@@ -167,9 +181,7 @@ if (fs.existsSync(manifestPath)) {
   if (manifest.web_accessible_resources) {
     manifest.web_accessible_resources = manifest.web_accessible_resources.map((entry) => {
       if (entry.resources) {
-        entry.resources = entry.resources.map((res) =>
-          res.replace(/^_next\//, "next/").replace(/\/_next\//g, "/next/")
-        );
+        entry.resources = entry.resources.filter((res) => !/^_?next\//.test(res));
       }
       return entry;
     });
@@ -1907,5 +1919,29 @@ const panelContent = fs.readFileSync(path.join(dist, "panel.js"), "utf8");
 if (panelContent.includes("replace(/+/g") || panelContent.includes("replace(///g")) {
   throw new Error("panel.js contains invalid replace regex; template placeholders may be broken.");
 }
+
+// --- Chrome Web Store: ship no minified/framework code ---
+// The Next.js output is only an HTML shell (its scripts are stripped above), so its
+// minified chunks are dead weight and get the package rejected as "obfuscated code".
+fs.rmSync(path.join(dist, "next"), { recursive: true, force: true });
+fs.rmSync(path.join(dist, "index.txt"), { force: true });
+
+const checkReadable = (dir) => {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === "next" || entry.name === "_next") {
+        throw new Error(`${full} must not ship: Next.js chunks are minified.`);
+      }
+      checkReadable(full);
+    } else if (entry.name.endsWith(".js")) {
+      const longest = Math.max(...fs.readFileSync(full, "utf8").split("\n").map((l) => l.length));
+      if (longest > 1000) {
+        throw new Error(`${full} looks minified (line of ${longest} chars); Web Store will reject it.`);
+      }
+    }
+  }
+};
+checkReadable(dist);
 })();
 

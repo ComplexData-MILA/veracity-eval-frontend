@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Veracity",
   "description": "Veracity helps you verify claims, evaluate reliability, and discuss evidence with confidence.",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "icons": {
     "128": "icons/icon128.png"
   },
@@ -48,7 +48,6 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "next/**",
         "icons/*",
         "panel.js",
         "index.html",

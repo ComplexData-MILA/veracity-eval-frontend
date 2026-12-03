@@ -150,6 +150,12 @@ npm run build
 
 This runs `next build` then `node scripts/postbuild.js`. The **`dist/`** folder is the complete, loadable Chrome extension (manifest, background.js, content.js, panel.js, panel.css, config, icons, HTML).
 
+`dist/` deliberately contains **no `next/` folder**. The Chrome Web Store rejects minified code as
+"obfuscated", and Next's chunks are never loaded by the panel anyway, so postbuild deletes them and
+fails the build if any minified `.js` remains. The few Next CSS-module classes the panel still uses
+live in `public/panel-shell.css`. Zip the contents of `dist/` for store uploads, and bump `version`
+in `public/manifest.json` each time.
+
 
 ### 3. Load unpacked in Chrome
 
