@@ -51,7 +51,18 @@
         "searchingMore": "Recherche de preuves supplémentaires...",
         "followupError": "Désolé, je n'ai pas pu répondre. Veuillez réessayer.",
         "recheck": "Vérifier « {claim} »",
-        "newClaim": "Vérifier une nouvelle affirmation"
+        "newClaim": "Vérifier une nouvelle affirmation",
+        "progress_clarify": "Lecture de votre affirmation...",
+        "progress_start": "Début de la vérification...",
+        "progress_search": "Recherche de sources pertinentes...",
+        "progress_decompose": "Découpage de l'affirmation en parties...",
+        "progress_evidence": "Recherche de preuves pour {count, plural, one {l'affirmation} other {ses # parties}}...",
+        "progress_search_more": "Recherche de preuves supplémentaires...",
+        "progress_sources": "Examen {count, plural, one {de # source} other {de # sources}}...",
+        "progress_no_sources": "Aucune source fiable trouvée ; jugement à partir de l'affirmation seule...",
+        "progress_verdict": "Évaluation des preuves et formulation du verdict...",
+        "evidenceAssumptions": "Détails que l'affirmation laisse ouverts :",
+        "alternativesIntro": "Ce n'est pas tout à fait ce que vous vouliez dire ? Je peux vérifier plutôt :"
     },
     "userMenu":
     {
@@ -66,6 +77,7 @@
     },
     "scoreDetails":
     {
+        "partsToggle": "{count, plural, one {Voir comment l'énoncé a été vérifié} other {Voir les # parties de l'énoncé}}",
         "summaryTitle": "Les parties de l'énoncé, en bref",
         "partFormula": "Score = 100 × (S + 2) ÷ (S + C + 4)",
         "partFormulaValues": "S (poids en faveur) = {s}, C (poids contre) = {c}, score = {score}",

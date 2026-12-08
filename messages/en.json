@@ -51,7 +51,18 @@
         "searchingMore": "Searching for more evidence...",
         "followupError": "Sorry, I couldn't answer that. Please try again.",
         "recheck": "Fact-check \"{claim}\"",
-        "newClaim": "Check a new claim"
+        "newClaim": "Check a new claim",
+        "progress_clarify": "Reading your claim...",
+        "progress_start": "Starting the check...",
+        "progress_search": "Looking for relevant sources...",
+        "progress_decompose": "Breaking the claim down into parts...",
+        "progress_evidence": "Retrieving evidence for {count, plural, one {the claim} other {its # parts}}...",
+        "progress_search_more": "Searching for more evidence...",
+        "progress_sources": "Reviewing {count, plural, one {# source} other {# sources}}...",
+        "progress_no_sources": "No reliable sources found; judging from the claim alone...",
+        "progress_verdict": "Weighing the evidence and arriving at a verdict...",
+        "evidenceAssumptions": "Details the claim leaves open:",
+        "alternativesIntro": "Not quite what you meant? I can check one of these instead:"
     },
     "userMenu":
     {
@@ -66,6 +77,7 @@
     },
     "scoreDetails":
     {
+        "partsToggle": "{count, plural, one {See how the claim was checked} other {See the # parts of the claim}}",
         "summaryTitle": "Parts of the claim, in brief",
         "partFormula": "Score = 100 × (S + 2) ÷ (S + C + 4)",
         "partFormulaValues": "S (supporting weight) = {s}, C (contradicting weight) = {c}, score = {score}",

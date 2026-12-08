@@ -8,6 +8,7 @@ import Input from '../input';
 import HelpWindow from "../helpWindow";
 import ChatIn from "../chatBubbles/chatIn";
 import ChatOut from "../chatBubbles/chatOut";
+import Progress from "../chatBubbles/progress";
 import { useTranslations, useLocale } from "next-intl";
 import Analysis from "../analysis";
 import SourceWindow from "../sourceWindow";
@@ -22,6 +23,8 @@ type ClarifyTurn = { question: string; options: string[]; answer?: string };
 type ClarifyResponse = { status: 'ask' | 'ready'; claim: string; question?: string; options: string[]; assumptions: string[] };
 type DiscussionIds = { conversation_id: string; claim_conversation_id: string; claim_id: string };
 type ChatLine = { from: 'user' | 'bot'; text: string };
+/*progress stages the analysis stream reports; others are shown with the backend's own text*/
+const STAGES = ['start', 'search', 'decompose', 'evidence', 'search_more', 'sources', 'no_sources', 'verdict'];
 
 export default function ChatWindow() {
   const t = useTranslations('chatpage');
@@ -54,6 +57,8 @@ export default function ChatWindow() {
   const [followups, setFollowups] = useState<ChatLine[]>([]);
   const [isReplying, setIsReplying] = useState<boolean>(false);
   const [recheckClaim, setRecheckClaim] = useState<string | null>(null);
+  /*what the running check has reported so far*/
+  const [progress, setProgress] = useState<string>("");
 
   const pendingQuestion = turns.length > 0 && turns[turns.length - 1].answer === undefined;
 
@@ -173,6 +178,7 @@ export default function ChatWindow() {
       setDiscussion(null);
       setFollowups([]);
       setRecheckClaim(null);
+      setProgress("");
 
       const claimResponse = await fetchWithAuth(`${API_URL}/v1/claims/`, {
         method: 'POST',
@@ -226,6 +232,11 @@ export default function ChatWindow() {
           
           if (data.type === 'error') {
             throw new Error(data.content);
+          }
+
+          if (data.type === 'status') {
+            const step = STAGES.includes(data.stage) ? t(`progress_${data.stage}`, { count: data.count ?? 0 }) : data.content;
+            if (step) setProgress(step);
           }
           
   
@@ -420,6 +431,9 @@ export default function ChatWindow() {
   const citedUrls = new Set(
     (finalAnalysis?.score_details?.subclaims ?? []).flatMap(p => [...p.supports, ...p.contradicts, ...p.partly].map(s => s.url))
   );
+  // Other readings of the claim the verdict step proposed, offered as new checks after the result
+  const alternatives = finalAnalysis?.score_details?.alternatives ?? [];
+
   const shownSources = citedUrls.size > 0
     ? sources.filter((source, i) => citedUrls.has(source.url) && sources.findIndex(s => s.url === source.url) === i)
     : sources;
@@ -454,14 +468,24 @@ export default function ChatWindow() {
             )}
           </div>
         ))}
-        {isClarifying ? <ChatIn text="..."/> : ""}
+        {isClarifying ? <Progress step={t('progress_clarify')} /> : ""}
         {checkingText ? <ChatIn text={checkingText} /> : ""}
-        {checkedClaim && !finalAnalysis ? <ChatIn text="..."/> : ""}
+        {checkedClaim && !finalAnalysis && !error ? <Progress step={progress} /> : ""}
         {finalAnalysis && finalAnalysis.analysis_text ? 
         <>
         <ChatIn text={t('outputTwo')} />
         <Analysis setSourceWindow={setSourceWindow} finalAnalysis={finalAnalysis} sources={shownSources} claimId={claimId} />
-        {cachedAt ? <p className={styles.disclaimer}>{t('cachedDisclaimer', { date: new Date(cachedAt).toLocaleDateString(locale, { dateStyle: 'medium' }) })}</p> : ""}</>
+        {cachedAt ? <p className={styles.disclaimer}>{t('cachedDisclaimer', { date: new Date(cachedAt).toLocaleDateString(locale, { dateStyle: 'medium' }) })}</p> : ""}
+        {alternatives.length > 0 ? (
+          <>
+            <ChatIn text={t('alternativesIntro')} />
+            <div className={styles.optionRow}>
+              {alternatives.map((alt) => (
+                <button key={alt.claim} type="button" className={styles.optionButton} disabled={isReplying} onClick={() => startRecheck(alt.claim)}>{alt.question}</button>
+              ))}
+            </div>
+          </>
+        ) : ""}</>
         :<></>}
         {followups.map((line, i) => (
           line.from === 'user' ? <ChatOut key={`followup-${i}`} text={line.text} /> : <ChatIn key={`followup-${i}`} text={line.text} />

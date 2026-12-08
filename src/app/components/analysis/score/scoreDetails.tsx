@@ -79,17 +79,21 @@ export default function ScoreDetails({ details }: Props) {
           <p>{details.corrected_claim}</p>
         </div>
       ) : null}
-      <h4>{t('summaryTitle')}</h4>
-      <ol className={styles.summary}>
-        {details.subclaims.map((p, i) => (
-          <li key={i}>
-            {p.text} <span className={`${styles.badge} ${styles[p.label]}`}><span aria-hidden="true">{LABEL_ICONS[p.label]}</span> {t(`label_${p.label}`)} {p.score}%</span>
-          </li>
-        ))}
-      </ol>
-      <h4>{parts.length > 1 ? t('partsTitle') : t('partsTitleSingle')}</h4>
-      {parts.length === 1 ? <p className={styles.muted}>{t('singlePartNote')}</p> : null}
-      <ul className={styles.cards}>{parts.map(card)}</ul>
+      {/* Closed by default: the verdict text above is the answer, the parts are there for whoever wants them */}
+      <details className={styles.parts}>
+        <summary>{t('partsToggle', { count: parts.length })}</summary>
+        <h4>{t('summaryTitle')}</h4>
+        <ol className={styles.summary}>
+          {details.subclaims.map((p, i) => (
+            <li key={i}>
+              {p.text} <span className={`${styles.badge} ${styles[p.label]}`}><span aria-hidden="true">{LABEL_ICONS[p.label]}</span> {t(`label_${p.label}`)} {p.score}%</span>
+            </li>
+          ))}
+        </ol>
+        <h4>{parts.length > 1 ? t('partsTitle') : t('partsTitleSingle')}</h4>
+        {parts.length === 1 ? <p className={styles.muted}>{t('singlePartNote')}</p> : null}
+        <ul className={styles.cards}>{parts.map(card)}</ul>
+      </details>
       <details className={styles.how}>
         <summary>{t('howTitle')}</summary>
         <ol>

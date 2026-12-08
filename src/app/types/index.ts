@@ -54,6 +54,9 @@ interface ScoreDetails {
   limit_value: number | null;
   final_score: number;
   corrected_claim: string | null;
+  /*context the verdict step took from the sources, and other readings of the claim it offers to check*/
+  assumptions?: string[];
+  alternatives?: { question: string; claim: string }[];
   sources: { average: number | null; rated: number; total: number };
 }
 

@@ -55,6 +55,12 @@ export default function Score({veracityScore, text, details, setActiveModal}: Pr
             <Link href="/how-the-ai-works" className={styles.how} target="_blank" rel="noopener noreferrer">{t('howCalculated')}</Link>
           </div>
         </div>
+        {details?.assumptions?.length ? (
+          <div className={styles.assumptions}>
+            <p>{t('evidenceAssumptions')}</p>
+            <ul>{details.assumptions.map((a, i) => <li key={i}>{a}</li>)}</ul>
+          </div>
+        ) : null}
         <div className={styles.scoreMain} >
           <Donut reliability={reliability} colour={getColour(reliability)} />
           <div className={styles.scoreText}>
